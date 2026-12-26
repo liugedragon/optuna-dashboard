@@ -61,7 +61,11 @@ def _one_side_trunc_norm_sampling(lower: Tensor) -> Tensor:
     return ret
 
 
-_orthants_MVN_Gibbs_sampling_jit = torch.jit.script(_orthants_MVN_Gibbs_sampling)
+_orthants_MVN_Gibbs_sampling_jit = (
+    torch.jit.script(_orthants_MVN_Gibbs_sampling)
+    if hasattr(torch.jit, "script")
+    else _orthants_MVN_Gibbs_sampling
+)
 
 
 def _compute_cov_diff_diff_inv(preferences: Tensor, cov_x_x: Tensor, noise_var: Tensor) -> Tensor:
@@ -206,7 +210,9 @@ def _orthants_MVN_EP(
     return mu, cov, torch.sum(log_zs)
 
 
-_orthants_MVN_EP_jit = torch.jit.script(_orthants_MVN_EP)
+_orthants_MVN_EP_jit = (
+    torch.jit.script(_orthants_MVN_EP) if hasattr(torch.jit, "script") else _orthants_MVN_EP
+)
 
 
 class _PreferentialGP:
